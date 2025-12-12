@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schrödinger's Santa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(180deg, #0a1628, #1a0f2e, #0f1419);
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        #snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: #fff;
+            font-size: 20px;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            text-shadow: 0 0 5px #fff;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        
+        #game-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 3em;
+            color: #ff3333;
+            text-shadow: 0 0 20px #ff3333, 0 0 40px #ff3333;
+            animation: glow 2s ease-in-out infinite;
+            margin-bottom: 10px;
+        }
+        
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px #ff3333, 0 0 40px #ff3333; }
+            50% { text-shadow: 0 0 30px #ff3333, 0 0 60px #ff3333, 0 0 80px #ff3333; }
+        }
+        
+        .subtitle {
+            color: #33ff88;
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+        
+        .tagline {
+            color: #88ccff;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+        
+        #hud {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #33ff88;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #88ffbb;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        #quantum-meter {
+            margin-bottom: 20px;
+        }
+        
+        .meter-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #ffaa00;
+        }
+        
+        .meter-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ffaa00;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff3333, #ffaa00, #33ff88);
+            transition: width 0.3s;
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.5);
+        }
+        
+        #world {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 3px solid #33ff88;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            padding: 10px;
+        }
+        
+        .house {
+            background: linear-gradient(135deg, rgba(139, 69, 19, 0.8), rgba(101, 67, 33, 0.8));
+            border: 3px solid #8B4513;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .house:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(51, 255, 136, 0.5);
+        }
+        
+        .house.superposition {
+            animation: quantum-flicker 0.5s infinite;
+            border-color: #aa00ff;
+        }
+        
+        @keyframes quantum-flicker {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .house-roof {
+            width: 0;
+            height: 0;
+            border-left: 40px solid transparent;
+            border-right: 40px solid transparent;
+            border-bottom: 30px solid #8B0000;
+            position: absolute;
+            top: 10px;
+        }
+        
+        .house-body {
+            font-size: 2em;
+            margin-top: 40px;
+        }
+        
+        .house-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 10px #000;
+        }
+        
+        .santa-icon {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 1.5em;
+            animation: float 2s ease-in-out infinite;
+        }
+        
+        .gift-icon {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2em;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        #controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #ff3333, #cc0000);
+            border: none;
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.5);
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 51, 51, 0.8);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        button:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        #entangle-btn {
+            background: linear-gradient(135deg, #aa00ff, #6600cc);
+        }
+        
+        #message {
+            text-align: center;
+            min-height: 30px;
+            color: #ffaa00;
+            font-size: 1.1em;
+            margin-top: 10px;
+            text-shadow: 0 0 10px #ffaa00;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #33ff88;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particle-burst 1s ease-out forwards;
+        }
+        
+        @keyframes particle-burst {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
+        
+        #game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        #game-over.show {
+            display: flex;
+        }
+        
+        .game-over-content {
+            background: linear-gradient(135deg, #1a0f2e, #0a1628);
+            border: 3px solid #33ff88;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+        }
+        
+        .game-over-content h2 {
+            font-size: 3em;
+            color: #ff3333;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #ff3333;
+        }
+        
+        .game-over-content p {
+            font-size: 1.5em;
+            margin: 10px 0;
+            color: #33ff88;
+        }
+        
+        #restart-btn {
+            margin-top: 20px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div id="snow-container"></div>
+    
+    <div id="game-container">
+        <header>
+            <h1>🎅 SCHRÖDINGER'S SANTA 🌌</h1>
+            <div class="subtitle">Quantum Christmas Delivery Simulator</div>
+            <div class="tagline">"He sees you when you're sleeping... because you collapsed his wave function."</div>
+        </header>
+        
+        <div id="hud">
+            <div class="stat-card">
+                <div class="stat-label">Gifts Delivered</div>
+                <div class="stat-value" id="gifts-delivered">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Superposition States</div>
+                <div class="stat-value" id="quantum-states">1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Time Until Dawn</div>
+                <div class="stat-value" id="time-left">60</div>
+            </div>
+        </div>
+        
+        <div id="quantum-meter">
+            <div class="meter-label">
+                <span>Quantum Coherence</span>
+                <span id="coherence-value">100%</span>
+            </div>
+            <div class="meter-bar">
+                <div class="meter-fill" id="coherence-fill"></div>
+            </div>
+        </div>
+        
+        <div id="world"></div>
+        
+        <div id="controls">
+            <button id="observe-btn">👁️ OBSERVE SANTA</button>
+            <button id="entangle-btn">⚛️ ENTANGLE GIFTS</button>
+        </div>
+        
+        <div id="message"></div>
+    </div>
+    
+    <div id="game-over">
+        <div class="game-over-content">
+            <h2 id="result-title">🎄 CHRISTMAS SAVED! 🎄</h2>
+            <p id="result-gifts">Gifts Delivered: 0</p>
+            <p id="result-score">Final Score: 0</p>
+            <button id="restart-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const game = {
+            giftsDelivered: 0,
+            quantumStates: 1,
+            timeLeft: 60,
+            coherence: 100,
+            houses: [],
+            santaLocations: [],
+            entangledPairs: [],
+            score: 0,
+            gameOver: false
+        };
+        
+        const els = {
+            giftsDelivered: document.getElementById('gifts-delivered'),
+            quantumStates: document.getElementById('quantum-states'),
+            timeLeft: document.getElementById('time-left'),
+            coherenceFill: document.getElementById('coherence-fill'),
+            coherenceValue: document.getElementById('coherence-value'),
+            world: document.getElementById('world'),
+            observeBtn: document.getElementById('observe-btn'),
+            entangleBtn: document.getElementById('entangle-btn'),
+            message: document.getElementById('message'),
+            gameOver: document.getElementById('game-over'),
+            resultTitle: document.getElementById('result-title'),
+            resultGifts: document.getElementById('result-gifts'),
+            resultScore: document.getElementById('result-score'),
+            restartBtn: document.getElementById('restart-btn')
+        };
+        
+        function initGame() {
+            game.houses = [];
+            game.santaLocations = [];
+            game.giftsDelivered = 0;
+            game.quantumStates = 1;
+            game.timeLeft = 60;
+            game.coherence = 100;
+            game.entangledPairs = [];
+            game.score = 0;
+            game.gameOver = false;
+            
+            els.world.innerHTML = '';
+            
+            for (let i = 0; i < 12; i++) {
+                const house = {
+                    id: i,
+                    needsGift: true,
+                    hasGift: false,
+                    inSuperposition: false
+                };
+                game.houses.push(house);
+                createHouseElement(house);
+            }
+            
+            game.santaLocations = [0];
+            updateDisplay();
+            startTimer();
+        }
+        
+        function createHouseElement(house) {
+            const houseEl = document.createElement('div');
+            houseEl.className = 'house';
+            houseEl.dataset.id = house.id;
+            
+            houseEl.innerHTML = `
+                <div class="house-roof"></div>
+                <div class="house-body">🏠</div>
+                <div class="house-number">${house.id + 1}</div>
+            `;
+            
+            houseEl.addEventListener('click', () => observeHouse(house.id));
+            els.world.appendChild(houseEl);
+        }
+        
+        function updateDisplay() {
+            els.giftsDelivered.textContent = game.giftsDelivered;
+            els.quantumStates.textContent = game.quantumStates;
+            els.timeLeft.textContent = game.timeLeft;
+            els.coherenceFill.style.width = game.coherence + '%';
+            els.coherenceValue.textContent = Math.floor(game.coherence) + '%';
+            
+            game.houses.forEach(house => {
+                const houseEl = document.querySelector(`[data-id="${house.id}"]`);
+                
+                houseEl.classList.toggle('superposition', house.inSuperposition);
+                
+                let santaIcon = houseEl.querySelector('.santa-icon');
+                if (game.santaLocations.includes(house.id)) {
+                    if (!santaIcon) {
+                        santaIcon = document.createElement('div');
+                        santaIcon.className = 'santa-icon';
+                        santaIcon.textContent = '🎅';
+                        houseEl.appendChild(santaIcon);
+                    }
+                } else if (santaIcon) {
+                    santaIcon.remove();
+                }
+                
+                let giftIcon = houseEl.querySelector('.gift-icon');
+                if (house.hasGift) {
+                    if (!giftIcon) {
+                        giftIcon = document.createElement('div');
+                        giftIcon.className = 'gift-icon';
+                        giftIcon.textContent = '🎁';
+                        houseEl.appendChild(giftIcon);
+                    }
+                } else if (giftIcon) {
+                    giftIcon.remove();
+                }
+            });
+        }
+        
+        function observeHouse(houseId) {
+            if (game.gameOver) return;
+            
+            const house = game.houses[houseId];
+            
+            if (!game.santaLocations.includes(houseId)) {
+                showMessage('❌ Santa not in superposition at this house!');
+                return;
+            }
+            
+            game.santaLocations = [houseId];
+            
+            game.houses.forEach(h => h.inSuperposition = false);
+            
+            if (house.needsGift && !house.hasGift) {
+                house.hasGift = true;
+                house.needsGift = false;
+                game.giftsDelivered++;
+                game.score += Math.floor(game.quantumStates * 10);
+                showMessage(`✨ Gift delivered! +${Math.floor(game.quantumStates * 10)} points`);
+                createParticles(houseId);
+            } else {
+                showMessage('🎁 Gift already delivered here!');
+            }
+            
+            game.coherence = 100;
+            game.quantumStates = 1;
+            updateDisplay();
+        }
+        
+        els.observeBtn.addEventListener('click', () => {
+            if (game.gameOver) return;
+            
+            const inSuperposition = game.santaLocations.length > 1;
+            
+            if (!inSuperposition) {
+                showMessage('⚛️ Santa not in superposition! Click houses directly.');
+                return;
+            }
+            
+            const randomHouse = game.santaLocations[Math.floor(Math.random() * game.santaLocations.length)];
+            observeHouse(randomHouse);
+        });
+        
+        els.entangleBtn.addEventListener('click', () => {
+            if (game.gameOver) return;
+            
+            if (game.santaLocations.length === 1) {
+                const currentHouse = game.santaLocations[0];
+                const unvisited = game.houses.filter(h => h.needsGift && !game.santaLocations.includes(h.id));
+                
+                if (unvisited.length === 0) {
+                    showMessage('🎄 All houses visited!');
+                    return;
+                }
+                
+                const newHouses = [];
+                const numNew = Math.min(3, unvisited.length);
+                
+                for (let i = 0; i < numNew; i++) {
+                    const randomHouse = unvisited[Math.floor(Math.random() * unvisited.length)];
+                    newHouses.push(randomHouse.id);
+                    unvisited.splice(unvisited.indexOf(randomHouse), 1);
+                }
+                
+                game.santaLocations = [currentHouse, ...newHouses];
+                game.quantumStates = game.santaLocations.length;
+                
+                game.santaLocations.forEach(id => {
+                    game.houses[id].inSuperposition = true;
+                });
+                
+                showMessage(`⚛️ Santa entangled across ${game.quantumStates} houses!`);
+                updateDisplay();
+            } else {
+                showMessage('❌ Collapse superposition first!');
+            }
+        });
+        
+        function startTimer() {
+            const interval = setInterval(() => {
+                if (game.gameOver) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                game.timeLeft--;
+                
+                if (game.santaLocations.length > 1) {
+                    game.coherence -= 2;
+                    if (game.coherence < 0) game.coherence = 0;
+                }
+                
+                updateDisplay();
+                
+                if (game.timeLeft <= 0) {
+                    endGame();
+                    clearInterval(interval);
+                }
+            }, 1000);
+        }
+        
+        function endGame() {
+            game.gameOver = true;
+            const totalHouses = game.houses.filter(h => h.needsGift).length;
+            
+            if (game.giftsDelivered >= totalHouses * 0.8) {
+                els.resultTitle.textContent = '🎄 CHRISTMAS SAVED! 🎄';
+            } else if (game.giftsDelivered >= totalHouses * 0.5) {
+                els.resultTitle.textContent = '🎅 PARTIAL SUCCESS! 🎅';
+            } else {
+                els.resultTitle.textContent = '❄️ CHRISTMAS CHAOS! ❄️';
+            }
+            
+            els.resultGifts.textContent = `Gifts Delivered: ${game.giftsDelivered}/${totalHouses}`;
+            els.resultScore.textContent = `Final Score: ${game.score}`;
+            els.gameOver.classList.add('show');
+        }
+        
+        els.restartBtn.addEventListener('click', () => {
+            els.gameOver.classList.remove('show');
+            initGame();
+        });
+        
+        function showMessage(text) {
+            els.message.textContent = text;
+            setTimeout(() => {
+                if (els.message.textContent === text) {
+                    els.message.textContent = '';
+                }
+            }, 3000);
+        }
+        
+        function createParticles(houseId) {
+            const houseEl = document.querySelector(`[data-id="${houseId}"]`);
+            const rect = houseEl.getBoundingClientRect();
+            
+            for (let i = 0; i < 12; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const angle = (Math.PI * 2 * i) / 12;
+                const distance = 50 + Math.random() * 30;
+                particle.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                particle.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+                particle.style.left = rect.left + rect.width / 2 + 'px';
+                particle.style.top = rect.top + rect.height / 2 + 'px';
+                particle.style.background = ['#ff3333', '#33ff88', '#ffaa00'][Math.floor(Math.random() * 3)];
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+        
+        function createSnowflakes() {
+            const snowContainer = document.getElementById('snow-container');
+            
+            setInterval(() => {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = ['❄️', '❅', '❆'][Math.floor(Math.random() * 3)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                snowflake.style.fontSize = (Math.random() * 10 + 15) + 'px';
+                snowContainer.appendChild(snowflake);
+                
+                setTimeout(() => snowflake.remove(), 8000);
+            }, 300);
+        }
+        
+        initGame();
+        createSnowflakes();
+    </script>
+</body>
+</html>
